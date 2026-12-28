@@ -22,6 +22,7 @@ export function LoginScreen() {
   const { login, register } = useAuth()
   const [mode, setMode] = useState<Modo>('login')
   const [aviso, setAviso] = useState<string | null>(null)
+  const [aberto, setAberto] = useState(true) // cadastro aberto; quem decide é a API (SIGNUPS_OPEN)
   const [link, setLink] = useState('') // código que veio no link do e-mail
 
   // O link do e-mail de recuperação abre o painel com #senha=<código>. O código sai da barra de endereço logo depois.
@@ -38,6 +39,11 @@ export function LoginScreen() {
     if (!window.location.search) return
     if (new URLSearchParams(window.location.search).get('modo') === 'cadastro') setMode('register')
     window.history.replaceState(null, '', window.location.pathname)
+  }, [])
+
+  // Se a API não responder, o formulário aparece e o próprio envio mostra o erro.
+  useEffect(() => {
+    api<{ open: boolean }>('/auth/signups', { auth: false }).then(r => setAberto(r.open)).catch(() => {})
   }, [])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -75,7 +81,8 @@ export function LoginScreen() {
   }
 
   const entrar = mode === 'login'
-  const texto = TEXTOS[mode]
+  const fechado = mode === 'register' && !aberto
+  const texto = fechado ? { titulo: 'Cadastro fechado', sub: 'No momento não estamos abrindo contas novas.', botao: '' } : TEXTOS[mode]
   return (
     <main className="escuro cores-fixas flex min-h-svh flex-col overflow-hidden bg-petroleo text-cal">
       <div className="mx-auto grid w-full max-w-[77.5rem] flex-1 content-center items-center gap-x-20 gap-y-8 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_420px]">
@@ -88,6 +95,7 @@ export function LoginScreen() {
           <h1 className="serifa text-[2.625rem]">{texto.titulo}</h1>
           <p className="mt-1 text-cinza">{texto.sub}</p>
 
+          {!fechado && <>
           <div className="mt-6 grid gap-4">
             {mode === 'register' && (
               <label className="grid gap-1.5 text-[.9375rem] font-semibold">
@@ -110,6 +118,13 @@ export function LoginScreen() {
             )}
           </div>
 
+          {/* o aceite vai com o cadastro; a API guarda a data e a versão dos textos */}
+          {mode === 'register' && (
+            <label className="mt-4 flex items-start gap-3 text-[.9375rem]">
+              <input required type="checkbox" className="mt-1 size-4 shrink-0 accent-petroleo" />
+              <span>Li e aceito os <a href={`${SITE_URL}/termos`} target="_blank" className="font-semibold underline underline-offset-4">Termos de Uso</a> e a <a href={`${SITE_URL}/privacidade`} target="_blank" className="font-semibold underline underline-offset-4">Política de Privacidade</a>.</span>
+            </label>
+          )}
           {aviso && <p role="status" className="mt-4 rounded-lg bg-areia px-4 py-3 text-[.9375rem]">{aviso}</p>}
           {error && <div className="mt-4 -mb-4"><Erro>{error}</Erro></div>}
 
@@ -117,9 +132,10 @@ export function LoginScreen() {
             {busy && <Loader2 className="size-4 animate-spin" />}
             {texto.botao}
           </button>
+          </>}
           <div className="mt-3 flex flex-wrap justify-center gap-x-6 text-[.9375rem] font-semibold *:min-h-11 *:underline *:decoration-1 *:underline-offset-4">
             {entrar && <button type="button" onClick={() => trocar('esqueci')}>Esqueci a senha</button>}
-            <button type="button" onClick={() => trocar(entrar ? 'register' : 'login')}>{entrar ? 'Ainda não tenho conta' : 'Voltar para entrar'}</button>
+            {(aberto || !entrar) && <button type="button" onClick={() => trocar(entrar ? 'register' : 'login')}>{entrar ? 'Ainda não tenho conta' : 'Voltar para entrar'}</button>}
           </div>
         </form>
       </div>

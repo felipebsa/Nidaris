@@ -27,6 +27,7 @@ class SchemaPasswordReset(NewPassword):
 class SchemaLandlordCreate(NewPassword):
     name: text(120, min_length=1)
     email: EmailStr
+    accept_terms: Literal[True]  # sem o aceite a conta não é criada
 
     @field_validator("email")
     @classmethod

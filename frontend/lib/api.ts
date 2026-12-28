@@ -33,6 +33,7 @@ const TRANSLATIONS: Record<string, string> = {
   'Too many requests': 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
   'Request too large': 'O texto ou arquivo enviado é grande demais.',
   'Request timeout': 'O envio demorou demais. Confira a internet e tente de novo.',
+  'Sign up is closed': 'O cadastro está fechado no momento.',
   'Email already registered': 'Este e-mail já está cadastrado',
   'CPF already registered for this landlord': 'Já existe um cliente com este CPF',
   'Property not found': 'Imóvel não encontrado',

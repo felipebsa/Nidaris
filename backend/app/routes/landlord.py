@@ -1,6 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.database import get_db
@@ -14,9 +14,11 @@ from app.models.property import Property
 from app.models.service import Service
 from app.core import login_limit
 from app.core.board import add_default_columns
+from app.core.environment import signups_open
 from app.core.login_limit import check_limit, clear_attempts, client_address
 from app.core.mail import mail_enabled, send_reset_link
 from app.core.security import verify_password, create_access_token, create_reset_token, hash_password, get_current_user, landlord_from_token
+from app.core.terms import TERMS_VERSION
 from app.schemas.landlord import SchemaAccountDelete, SchemaLandlordCreate, SchemaLandlordResponse, SchemaPasswordChange, SchemaPasswordForgot, SchemaPasswordReset, SchemaPreferences
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -42,8 +44,15 @@ def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db
     token = create_access_token(landlord)
     return {"access_token": token, "token_type": "bearer"}
 
+@router.get("/signups")
+def signups():
+    """O painel pergunta antes de mostrar o formulário de cadastro."""
+    return {"open": signups_open()}
+
 @router.post("/register", status_code=201, response_model=SchemaLandlordResponse)
 def create_landlord(request: Request, landlord: SchemaLandlordCreate, db: Session = Depends(get_db)):
+    if not signups_open():
+        raise HTTPException(status_code=403, detail="Sign up is closed")
     check_limit({f"register:{client_address(request)}": login_limit.MAX_REGISTERS_PER_ADDRESS})
     existing_landlord = db.query(Landlord).filter(Landlord.email == landlord.email).first()
     if existing_landlord:
@@ -52,7 +61,9 @@ def create_landlord(request: Request, landlord: SchemaLandlordCreate, db: Sessio
     post_landlord = Landlord(
         name = landlord.name,
         email = landlord.email,
-        password_hash = hash_created
+        password_hash = hash_created,
+        terms_version = TERMS_VERSION,
+        terms_accepted_at = func.now()
     )
     db.add(post_landlord)
     try:

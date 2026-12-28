@@ -36,14 +36,14 @@ def override_get_db():
 
 @pytest.fixture
 def auth_headers():
-    client.post("/auth/register", json={"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678"})
+    client.post("/auth/register", json={"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678", "accept_terms": True})
     response = client.post("/auth/login", data={"username": "roberto123@gmail.com", "password": "12345678"})
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 @pytest.fixture
 def auth_headers_other():
-    client.post("/auth/register", json={"name": "carla", "email": "carla456@gmail.com", "password": "12345678"})
+    client.post("/auth/register", json={"name": "carla", "email": "carla456@gmail.com", "password": "12345678", "accept_terms": True})
     response = client.post("/auth/login", data={"username": "carla456@gmail.com", "password": "12345678"})
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}

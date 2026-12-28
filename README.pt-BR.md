@@ -174,7 +174,7 @@ Todo recurso pertence a exatamente um proprietário. Essa relação é a base do
 
 ## API
 
-Todas as rotas, menos `/health`, `/auth/register`, `/auth/login`, `/auth/forgot` e `/auth/reset`, exigem:
+Todas as rotas, menos `/health`, `/auth/register`, `/auth/login`, `/auth/signups`, `/auth/forgot` e `/auth/reset`, exigem:
 
 ```http
 Authorization: Bearer <token>
@@ -378,6 +378,7 @@ A API, o painel e a landing page são publicados como três serviços separados.
 | API       | `TOKEN_EXPIRED`       | Duração da sessão em minutos |
 | API       | `CORS_ORIGINS`        | Endereço do painel, como `https://app.example.com`, sem barra no final |
 | API       | `RESEND_API_KEY`, `MAIL_FROM`, `APP_URL` | Opcional, pra recuperação de senha: chave do Resend, remetente em um domínio verificado e endereço do painel |
+| API       | `SIGNUPS_OPEN`        | Opcional: `false` fecha a criação de contas novas. Quem já tem conta continua entrando |
 | API       | `CLIENT_IP_HEADER`    | Só fora do Railway: cabeçalho em que o proxy da hospedagem escreve o endereço do visitante, como `x-real-ip`. O proxy precisa descartar o valor enviado pelo visitante |
 | API       | `ENVIRONMENT`         | Só fora do Railway: `production`, que desliga o `/docs` |
 | Dashboard | `NEXT_PUBLIC_API_URL` | Endereço da API |
@@ -385,6 +386,7 @@ A API, o painel e a landing page são publicados como três serviços separados.
 | Dashboard | `NEXT_PUBLIC_COOKIE_DOMAIN` | Domínio compartilhado com a landing page, como `example.com`, pra ela reconhecer quem já entrou |
 | Landing   | `NEXT_PUBLIC_APP_URL` | Endereço do painel |
 | Landing   | `NEXT_PUBLIC_SITE_URL` | Endereço da landing page |
+| Landing   | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail público de contato, mostrado na política de privacidade em `/privacidade` |
 
 O Next.js lê as variáveis `NEXT_PUBLIC_` durante o build, então gere um build novo depois de mudar qualquer uma.
 
@@ -404,7 +406,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-O projeto tem hoje **247 testes**, que cobrem autenticação, validação do cadastro, operações de CRUD, isolamento multi-tenant, regras de negócio, pagamento de aluguéis, impostos, quadros, arquivo e lixeira, importação de Excel, paginação e limites de requisição.
+O projeto tem hoje **258 testes**, que cobrem autenticação, validação do cadastro, operações de CRUD, isolamento multi-tenant, regras de negócio, pagamento de aluguéis, impostos, quadros, arquivo e lixeira, importação de Excel, paginação e limites de requisição.
 
 Os cenários de segurança incluem:
 
