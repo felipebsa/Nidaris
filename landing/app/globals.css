@@ -74,3 +74,5 @@ footer{background:var(--tinta);color:var(--cal);position:relative}footer .w{disp
 .qm .w{flex-direction:column;align-items:flex-start;gap:0;min-height:0}.qm .x{flex:none;padding:30px 0 10px}.qm .r{align-self:stretch;max-width:100%;padding-top:46px}
 #ninho .fica>.w{grid-template-columns:1fr;align-content:center;gap:18px}#nin{width:min(250px,34vh)}#fimt p{margin:10px 0 14px;font-size:17px;line-height:1.5}#fimt ul{gap:8px;margin-bottom:18px;font-size:16px;line-height:1.35}
 }
+/* página só de texto (política de privacidade) */
+.texto{max-width:46rem;margin:0 auto;padding:32px 24px 96px}.texto h1{font-size:clamp(40px,7vw,64px);margin:48px 0 16px}.texto h2{font-size:24px;line-height:1.25;margin:40px 0 10px}.texto p+p,.texto ul{margin-top:14px}.texto ul{padding-left:22px}.texto li+li{margin-top:10px}
