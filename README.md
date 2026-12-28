@@ -174,7 +174,7 @@ Every resource belongs to exactly one landlord. This ownership relationship is t
 
 ## API
 
-All routes except `/health`, `/auth/register`, `/auth/login`, `/auth/forgot` and `/auth/reset` require:
+All routes except `/health`, `/auth/register`, `/auth/login`, `/auth/signups`, `/auth/forgot` and `/auth/reset` require:
 
 ```http
 Authorization: Bearer <token>
@@ -378,6 +378,7 @@ The API, the dashboard and the landing page are deployed as three separate servi
 | API       | `TOKEN_EXPIRED`       | Session length in minutes                                                   |
 | API       | `CORS_ORIGINS`        | Dashboard address, such as `https://app.example.com`, with no trailing slash |
 | API       | `RESEND_API_KEY`, `MAIL_FROM`, `APP_URL` | Optional, for password recovery: Resend key, sender on a verified domain and dashboard address |
+| API       | `SIGNUPS_OPEN`        | Optional: `false` closes the creation of new accounts. Existing accounts keep working |
 | API       | `CLIENT_IP_HEADER`    | Only outside Railway: header in which the hosting proxy writes the visitor's address, such as `x-real-ip`. The proxy must discard the value sent by the visitor |
 | API       | `ENVIRONMENT`         | Only outside Railway: `production`, which turns off `/docs`                 |
 | Dashboard | `NEXT_PUBLIC_API_URL` | API address                                                                 |
@@ -385,6 +386,7 @@ The API, the dashboard and the landing page are deployed as three separate servi
 | Dashboard | `NEXT_PUBLIC_COOKIE_DOMAIN` | Domain shared with the landing page, such as `example.com`, so that it can greet who is signed in |
 | Landing   | `NEXT_PUBLIC_APP_URL` | Dashboard address                                                           |
 | Landing   | `NEXT_PUBLIC_SITE_URL` | Landing page address                                                       |
+| Landing   | `NEXT_PUBLIC_CONTACT_EMAIL` | Public contact address shown in the privacy policy at `/privacidade` |
 
 Next.js reads the `NEXT_PUBLIC_` variables during the build, so rebuild after changing them.
 
@@ -404,7 +406,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The project currently has **247 tests** covering authentication, sign-up validation, CRUD operations, multi-tenant isolation, business rules, rent payments, taxes, boards, archive and trash, Excel import, pagination and request limits.
+The project currently has **258 tests** covering authentication, sign-up validation, CRUD operations, multi-tenant isolation, business rules, rent payments, taxes, boards, archive and trash, Excel import, pagination and request limits.
 
 Security-related scenarios include:
 

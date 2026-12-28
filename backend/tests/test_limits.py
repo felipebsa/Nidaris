@@ -91,7 +91,7 @@ def test_limit_per_address(monkeypatch):
     monkeypatch.setattr(login_limit, "MAX_REGISTERS_PER_ADDRESS", 2)
     codes = [client.post("/auth/login", data={"username": f"{i}@gmail.com", "password": "x"}).status_code for i in range(4)]
     assert codes == [401, 401, 401, 429]
-    codes = [client.post("/auth/register", json={"name": "a", "email": f"p{i}@gmail.com", "password": "12345678"}).status_code for i in range(3)]
+    codes = [client.post("/auth/register", json={"name": "a", "email": f"p{i}@gmail.com", "password": "12345678", "accept_terms": True}).status_code for i in range(3)]
     assert codes == [201, 201, 429]
 
 

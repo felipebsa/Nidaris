@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (name: string, email: string, password: string) => {
-      await api('/auth/register', { method: 'POST', json: { name, email, password }, auth: false })
+      await api('/auth/register', { method: 'POST', json: { name, email, password, accept_terms: true }, auth: false })
       await login(email, password)
     },
     [login],

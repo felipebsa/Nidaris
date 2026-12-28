@@ -4,13 +4,16 @@ import sys
 
 import pytest
 from app.core import login_limit
-from tests.conftest import client
+from app.core.terms import TERMS_VERSION
+from app.models.landlord import Landlord
+from tests.conftest import SessionTest, client
 
 def test_register():
     payload = {
         "name": "roberto", 
         "email": "roberto123@gmail.com", 
-        "password": "12345678"
+        "password": "12345678",
+        "accept_terms": True
     }
     
     response = client.post("/auth/register", json=payload)
@@ -18,7 +21,7 @@ def test_register():
     assert response.status_code == 201
 
 def test_login():
-    client.post("/auth/register", json={"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678"})
+    client.post("/auth/register", json={"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678", "accept_terms": True})
     response = client.post("/auth/login", data={"username": "roberto123@gmail.com", "password": "12345678"})
     assert response.status_code == 200
     assert "access_token" in response.json()
@@ -33,7 +36,7 @@ def test_me_without_token():
     assert response.status_code == 401
 
 def register(**changes):
-    payload = {"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678"} | changes
+    payload = {"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678", "accept_terms": True} | changes
     return client.post("/auth/register", json=payload)
 
 @pytest.mark.parametrize("email", ["", "roberto", "roberto@", "@gmail.com", "roberto@gmail", "rober to@gmail.com"])
@@ -150,3 +153,38 @@ def test_forgot_password_without_mail_settings(monkeypatch):
 def test_login_token_cannot_reset_the_password(auth_headers):
     token = auth_headers["Authorization"].split()[1]
     assert client.post("/auth/reset", json={"token": token, "password": "senha-nova"}).status_code == 400
+
+
+def test_signups_are_open_by_default(monkeypatch):
+    monkeypatch.delenv("SIGNUPS_OPEN", raising=False)
+    assert client.get("/auth/signups").json() == {"open": True}
+    assert register().status_code == 201
+
+@pytest.mark.parametrize("value", ["false", "False", " 0 ", "no"])
+def test_closed_signups_reject_new_accounts(monkeypatch, value):
+    monkeypatch.setenv("SIGNUPS_OPEN", value)
+    assert client.get("/auth/signups").json() == {"open": False}
+    response = register()
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Sign up is closed"
+
+def test_closed_signups_keep_existing_accounts(monkeypatch):
+    register()
+    monkeypatch.setenv("SIGNUPS_OPEN", "false")
+    response = client.post("/auth/login", data={"username": "roberto123@gmail.com", "password": "12345678"})
+    assert response.status_code == 200
+
+@pytest.mark.parametrize("value", [False, None, "false"])
+def test_register_requires_the_terms(value):
+    assert register(accept_terms=value).status_code == 422
+
+def test_register_without_the_terms_field():
+    payload = {"name": "roberto", "email": "roberto123@gmail.com", "password": "12345678"}
+    assert client.post("/auth/register", json=payload).status_code == 422
+
+def test_register_stores_the_accepted_terms():
+    register()
+    with SessionTest() as db:
+        landlord = db.query(Landlord).one()
+        assert landlord.terms_version == TERMS_VERSION
+        assert landlord.terms_accepted_at is not None
